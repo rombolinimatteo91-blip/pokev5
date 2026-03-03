@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>PokeGrade Lab - Clean Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --pk-yellow: #ffcb05; --pk-blue: #2a75bb; --pk-dark: #1a1a1a;
+            --pk-red: #ff1f1f; --gold: #d4af37; --bg: #f4f4f4;
+        }
+
+        body {
+            background-color: var(--bg); font-family: 'Verdana', sans-serif;
+            display: flex; flex-direction: column; align-items: center; padding: 20px;
+        }
+
+        /* CONTAINER DA ESPORTARE */
+        .container {
+            width: 100%; max-width: 800px; background: white; border: 8px solid var(--pk-yellow);
+            border-radius: 30px; padding: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .header { text-align: center; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .logo { font-size: 3.5rem; font-weight: 900; color: var(--pk-yellow); font-style: italic; margin: 0; text-shadow: 3px 3px 0 #000, 6px 6px 0 var(--pk-blue); text-transform: uppercase; }
+        
+        .meta-row { text-align: right; font-size: 0.8rem; color: #666; font-weight: bold; margin-top: 5px; }
+
+        #display-name { text-align: center; font-size: 1.8rem; font-weight: bold; color: var(--pk-blue); margin: 15px 0; border-bottom: 2px dashed var(--pk-yellow); padding-bottom: 5px; }
+
+        /* AREA FOTO */
+        .photo-area { width: 100%; height: 350px; background: #000; border-radius: 15px; margin-bottom: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 3px solid var(--pk-blue); }
+        #previewImg { max-width: 100%; max-height: 100%; }
+
+        /* GRIGLIA PANNELLI */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .panel { 
+            background: #fff; border: 2px solid var(--pk-blue); border-radius: 15px; padding: 15px; 
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        h3 { margin: 0 0 10px 0; font-size: 0.8rem; color: var(--pk-blue); text-transform: uppercase; border-bottom: 1px solid var(--pk-yellow); }
+        
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; font-weight: bold; }
+        input[type="number"] { width: 50px; border: 1px solid #ccc; border-radius: 5px; padding: 4px; text-align: center; }
+
+        /* SUB-GRADE BOX (DENTRO OGNI PANNELLO) */
+        .sub-grade-display {
+            background: var(--pk-dark); color: var(--pk-yellow); border-radius: 8px;
+            padding: 5px; text-align: center; margin-top: 10px; font-weight: bold; border: 1px solid var(--gold);
+        }
+        .sub-grade-display span { font-size: 1.2rem; }
+
+        /* CENTRATURA */
+        .full-panel { grid-column: span 2; }
+        .centering-inputs { display: flex; justify-content: space-around; gap: 10px; }
+        .centering-inputs div { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; }
+
+        /* VOTO FINALE */
+        .final-box { grid-column: span 2; background: #000; border: 4px solid var(--gold); border-radius: 20px; padding: 20px; text-align: center; margin-top: 10px; }
+        .final-label { color: var(--gold); font-size: 0.9rem; font-weight: bold; letter-spacing: 2px; }
+        .final-score { font-size: 5rem; font-weight: 900; background: linear-gradient(110deg, #fff, #ffd700, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
+
+        /* CONTROLLI UI (NON STAMPATI) */
+        .ui { width: 100%; max-width: 800px; margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .btn { padding: 15px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; font-size: 1rem; color: white; }
+        .btn-save { background: #28a745; }
+        .btn-reset { background: var(--pk-red); }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="slab">
+        <div class="header">
+            <h1 class="logo">PokeGrade</h1>
+            <div class="meta-row">
+                <span>DATA GRADAZIONE: <span id="d-date">--/--/----</span></span>
+            </div>
+        </div>
+
+        <div id="display-name">NOME CARTA POKÉMON</div>
+
+        <div class="photo-area">
+            <img id="previewImg" src="https://via.placeholder.com/600x350?text=Anteprima+Immagine" alt="">
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h3>Superficie (Surface)</h3>
+                <div class="row">Graffi (-1.5) <input type="number" id="s1" value="0" oninput="calculate()"></div>
+                <div class="row">Ammaccature (-4.0) <input type="number" id="s2" value="0" oninput="calculate()"></div>
+                <div class="sub-grade-display">SUB-GRADE: <span id="v-s">10.0</span></div>
+            </div>
+
+            <div class="panel">
+                <h3>Angoli (Corners)</h3>
+                <div class="row">Punti Bianchi (-0.5) <input type="number" id="a1" value="0" oninput="calculate()"></div>
+                <div class="row">Sfogliamento (-3.0) <input type="number" id="a2" value="0" oninput="calculate()"></div>
+                <div class="sub-grade-display">SUB-GRADE: <span id="v-a">10.0</span></div>
+            </div>
+
+            <div class="panel full-panel">
+                <h3>Centratura (Centering) <small style="color:#888;">Standard Card Logic</small></h3>
+                <div class="centering-inputs">
+                    <div>SX (mm) <input type="number" id="msx" value="3.0" step="0.1" oninput="calculate()"></div>
+                    <div>DX (mm) <input type="number" id="mdx" value="3.0" step="0.1" oninput="calculate()"></div>
+                    <div>UP (mm) <input type="number" id="mup" value="3.0" step="0.1" oninput="calculate()"></div>
+                    <div>DOWN (mm) <input type="number" id="mdw" value="3.0" step="0.1" oninput="calculate()"></div>
+                </div>
+                <div id="ratio-info" style="text-align:center; font-size:0.7rem; margin-top:5px; font-weight:bold; color:var(--pk-red);">50/50% | 50/50%</div>
+                <div class="sub-grade-display">SUB-GRADE: <span id="v-c">10.0</span></div>
+            </div>
+
+            <div class="final-box">
+                <div class="final-label">OFFICIAL GRADE</div>
+                <div class="final-score" id="v-total">10.0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ui">
+        <input type="text" id="nameIn" placeholder="Scrivi il nome del Pokémon..." style="padding:10px; border-radius:8px; border:1px solid #ccc;" oninput="syncName()">
+        <input type="file" id="imgIn" accept="image/*" style="background:white; padding:10px; border-radius:8px;">
+        <button class="btn btn-save" onclick="save()">⬇ ESPORTA CERTIFICATO IN PNG</button>
+        <button class="btn btn-reset" onclick="location.reload()">🔄 NUOVA GRADAZIONE</button>
+    </div>
+
+<script>
+    // Imposta la data odierna
+    function setup() {
+        document.getElementById('d-date').innerText = new Date().toLocaleDateString('it-IT');
+    }
+    setup();
+
+    // Sincronizza il nome della carta in tempo reale
+    function syncName() {
+        const nameValue = document.getElementById('nameIn').value;
+        document.getElementById('display-name').innerText = nameValue.toUpperCase() || "NOME CARTA POKÉMON";
+    }
+
+    // Carica l'immagine
+    document.getElementById('imgIn').addEventListener('change', function(e) {
+        const reader = new FileReader();
+        reader.onload = function(event) { 
+            document.getElementById('previewImg').src = event.target.result; 
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    // Calcolo Voti
+    function calculate() {
+        // Superficie
+        let s = Math.max(1, 10 - (document.getElementById('s1').value * 1.5 + document.getElementById('s2').value * 4));
+        
+        // Angoli
+        let a = Math.max(1, 10 - (document.getElementById('a1').value * 0.5 + document.getElementById('a2').value * 3));
+        
+        // Centratura
+        let sx = parseFloat(document.getElementById('msx').value) || 3;
+        let dx = parseFloat(document.getElementById('mdx').value) || 3;
+        let up = parseFloat(document.getElementById('mup').value) || 3;
+        let dw = parseFloat(document.getElementById('mdw').value) || 3;
+        
+        let ph = (sx / (sx + dx)) * 100;
+        let pv = (up / (up + dw)) * 100;
+        document.getElementById('ratio-info').innerText = Math.round(ph)+"/"+Math.round(100-ph)+"% (Orizzontale) | "+Math.round(pv)+"/"+Math.round(100-pv)+"% (Verticale)";
+        
+        let devH = Math.abs(50 - ph);
+        let devV = Math.abs(50 - pv);
+        let c = Math.max(1, 10 - (devH + devV) / 3);
+
+        // Aggiorna Sub-grades nella UI
+        document.getElementById('v-s').innerText = s.toFixed(1);
+        document.getElementById('v-a').innerText = a.toFixed(1);
+        document.getElementById('v-c').innerText = c.toFixed(1);
+
+        // Voto Finale
+        let total = (s + a + c + 10) / 4;
+        document.getElementById('v-total').innerText = total.toFixed(1);
+    }
+
+    // Salvataggio Immagine
+    function save() {
+        const nameFile = document.getElementById('nameIn').value || "PokeGrade-Result";
+        html2canvas(document.getElementById('slab'), { scale: 3, useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = nameFile + '.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+</body>
+</html>
